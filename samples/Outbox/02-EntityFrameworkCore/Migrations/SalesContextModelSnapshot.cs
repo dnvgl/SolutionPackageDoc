@@ -85,6 +85,10 @@ namespace Outbox.Samples.EntityFrameworkCore.Migrations
                     b.Property<DateTimeOffset?>("NextAttemptAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<string>("OrderingKey")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
                     b.Property<string>("PartitionKey")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
@@ -92,6 +96,12 @@ namespace Outbox.Samples.EntityFrameworkCore.Migrations
                     b.Property<byte[]>("Payload")
                         .IsRequired()
                         .HasColumnType("varbinary(max)");
+
+                    b.Property<Guid?>("SequenceGroupId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long?>("SequenceNumber")
+                        .HasColumnType("bigint");
 
                     b.Property<byte>("Status")
                         .HasColumnType("tinyint");
@@ -108,9 +118,36 @@ namespace Outbox.Samples.EntityFrameworkCore.Migrations
 
                     b.HasIndex("EventId", "Destination");
 
+                    b.HasIndex("SequenceGroupId", "Destination", "SequenceNumber")
+                        .HasDatabaseName("IX_OutboxMessages_Sequence")
+                        .HasFilter("[SequenceGroupId] IS NOT NULL AND [Status] IN (0, 1, 2, 4)");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("SequenceGroupId", "Destination", "SequenceNumber"), new[] { "Status" });
+
                     b.HasIndex("Status", "NextAttemptAt", "ClaimExpiresAt", "CreatedAt");
 
                     b.ToTable("OutboxMessages", "outbox");
+                });
+
+            modelBuilder.Entity("DNV.Outbox.EntityFrameworkCore.OutboxSequenceCounterEntity", b =>
+                {
+                    b.Property<Guid>("SequenceGroupId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("LastNumber")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("SequenceKey")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("SequenceGroupId");
+
+                    b.ToTable("OutboxMessagesSequenceCounter", "outbox");
                 });
 
             modelBuilder.Entity("Outbox.Samples.EntityFrameworkCore.OrderRecord", b =>

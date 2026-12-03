@@ -48,7 +48,7 @@ dotnet ef --version     # Entity Framework Core .NET Command-line Tools / 10.0.1
 ```
 
 You only need the tool to *create* migrations. Running the sample does not require it — the
-migration is already checked in and is applied by the application at startup.
+migrations are already checked in and are applied by the application at startup.
 
 ## 3. Cost
 
@@ -151,7 +151,7 @@ dbug: DNV.Outbox.Hosting.OutboxDeliveryProcessor[3001]
 ```
 
 On the first run against a fresh database you will instead see `Applying migration
-'20261028072659_InitialCreate'`.
+'20261028072659_InitialCreate'` followed by `Applying migration '20261203092411_AddOutboxSequencing'`.
 
 `GET http://localhost:5100/deliveries` shows the trace context survived the hop from the enqueueing
 request to the much later delivery:
@@ -226,6 +226,14 @@ reproduce the hand-written extras from script `001` — the clustered index on `
 filtered claim and retention indexes, and the `CHECK` constraints on `Status` and `EventVersion`.
 Everything works without them; at scale, add them in a follow-up migration.
 
+The second migration, `AddOutboxSequencing`, comes from the library's ordered-delivery support
+(`OutboxSequence.Begin()` / `OutboxSequence.ForKey(key)`): the nullable `SequenceGroupId`,
+`SequenceNumber` and `OrderingKey` columns, the filtered `IX_OutboxMessages_Sequence` index and the
+`OutboxMessagesSequenceCounter` table. This sample does not enqueue sequenced messages, but
+`ApplyOutboxConfiguration` maps them, so the model and therefore the migrations must include them.
+Whenever a library upgrade changes what `ApplyOutboxConfiguration` maps, add a migration the same
+way: `dotnet ef migrations add <Name> --project 02-EntityFrameworkCore`.
+
 ### Adopting a table EF did not create
 
 `GET /baseline-script` prints the `002` script for the opposite situation: the outbox table already
@@ -259,7 +267,8 @@ Re-running it is a no-op, so pipelines stay idempotent.
 Thrown at **startup**, from `MigrateAsync`. The model and the checked-in migration disagree. The
 usual cause while learning this sample is removing or altering `ApplyOutboxConfiguration` — that
 changes the model, so EF demands a matching migration. Either restore the call, or run
-`dotnet ef migrations add <Name>`.
+`dotnet ef migrations add <Name>`. Upgrading the DNV Outbox library can cause the same error when
+the new version maps more outbox schema (as ordered delivery did); add a migration for it.
 
 **`SalesContext does not map OutboxEntity.`**
 The full message is:
