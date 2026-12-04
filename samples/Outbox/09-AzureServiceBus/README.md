@@ -248,6 +248,7 @@ processing                 : 0
 failed                     : 0
 delivered                  : 2
 deadLettered               : 0
+skipped                    : 0
 oldestUndeliveredCreatedAt :
 ```
 
