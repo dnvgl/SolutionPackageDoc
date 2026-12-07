@@ -94,6 +94,18 @@ try {
 
     $template = Join-Path $root 'main.bicep'
 
+    # Azure refuses to change a budget's start date, and the template defaults it to the first of
+    # the current month - so any re-run in a later month (deploy.ps1 re-runs this script) would
+    # fail with "Start date of budgets cannot be updated". Reuse the existing date when there is one.
+    $budgetUrl = "https://management.azure.com/subscriptions/$($account.id)/resourceGroups/$ResourceGroup" +
+        '/providers/Microsoft.Consumption/budgets/budget-outbox-samples?api-version=2023-11-01'
+    $existingBudgetStart = & az rest --method get --url $budgetUrl --query 'properties.timePeriod.startDate' -o tsv 2>$null
+    $budgetStartDate = if ($LASTEXITCODE -eq 0 -and $existingBudgetStart) {
+        "$existingBudgetStart".Trim().Substring(0, 10)
+    } else {
+        (Get-Date).ToUniversalTime().ToString('yyyy-MM-01')
+    }
+
     # A parameters file rather than inline `name=value` pairs: array values have to be JSON, and
     # getting JSON through cmd.exe quoting intact is a losing game on Windows.
     $parameterFile = Join-Path ([System.IO.Path]::GetTempPath()) "outbox-samples-$([guid]::NewGuid()).json"
@@ -105,6 +117,7 @@ try {
             developerObjectIds  = @{ value = @($developerObjectId) }
             budgetContactEmails = @{ value = @($developerMail) }
             budgetAmount        = @{ value = $BudgetAmount }
+            budgetStartDate     = @{ value = $budgetStartDate }
             location            = @{ value = $Location }
             sqlAdminObjectId    = @{ value = $developerObjectId }
             sqlAdminLogin       = @{ value = $developerUpn }
