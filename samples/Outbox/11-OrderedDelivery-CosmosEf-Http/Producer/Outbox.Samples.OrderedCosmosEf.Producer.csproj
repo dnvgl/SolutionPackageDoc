@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>Outbox.Samples.OrderedCosmosEf.Producer</RootNamespace>
+    <AssemblyName>Outbox.Samples.OrderedCosmosEf.Producer</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Abstractions and Core come transitively through Cosmos. No dispatcher, no HTTP client: the Producer only enqueues. -->
+    <ProjectReference Include="$(OutboxSrc)\Cosmos\DNV.Outbox.Cosmos.csproj" />
+    <!-- The SolutionPackage DDD building blocks: Entity/Event, UnitOfWork/IUoWProvider, MediatR event hub. -->
+    <ProjectReference Include="$(SolutionPackageRoot)\src\DDD\Domain.Seedwork\DNV.Domain.Seedwork.csproj" />
+    <ProjectReference Include="$(SolutionPackageRoot)\src\DDD\Application.Abstractions\DNV.Application.Abstractions.csproj" />
+    <ProjectReference Include="$(SolutionPackageRoot)\src\DDD\Domain.EventHub.MediatR\DNV.Domain.EventHub.MediatR.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      EF Core 10 Cosmos maps and tracks the Order aggregate. Keep Microsoft.Azure.Cosmos in step
+      with the version the library pins in SolutionPackage/src/Directory.Packages.props.
+    -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Cosmos" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Azure.Cosmos" Version="3.63.2" />
+  </ItemGroup>
+
+</Project>

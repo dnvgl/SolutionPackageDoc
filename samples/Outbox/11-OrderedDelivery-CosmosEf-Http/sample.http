@@ -1,0 +1,78 @@
+@api = http://localhost:5011
+@consumer = http://localhost:5012
+
+### What this sample is
+GET {{api}}/
+
+### Readiness - answers only once the container exists
+GET {{api}}/health
+
+### alice places an order. Copy the orderId from the response into @order below.
+POST {{api}}/orders
+X-User: alice
+Content-Type: application/json
+
+{ "customer": "contoso" }
+
+###
+# Paste the orderId here. Left as is, the requests below get HTTP 404 (no such order).
+@order = paste-the-orderId-here
+
+### alice adds two lines in ONE unit of work: one transaction, two consecutive sequence numbers.
+# At most 98 lines per request (one Cosmos batch holds 100 operations); more returns HTTP 400.
+POST {{api}}/orders/{{order}}/lines
+X-User: alice
+Content-Type: application/json
+
+{ "lines": [ { "sku": "A-1", "qty": 2 }, { "sku": "B-2", "qty": 1 } ] }
+
+### bob sets the shipping address - can run before or after alice's lines
+PUT {{api}}/orders/{{order}}/shipping-address
+X-User: bob
+Content-Type: application/json
+
+{ "street": "1 Main St", "city": "Oslo", "postalCode": "0150", "country": "NO" }
+
+### alice issues the invoice: InvoiceIssued and OrderConfirmed, back to back
+POST {{api}}/orders/{{order}}/invoice
+X-User: alice
+Content-Type: application/json
+
+{ "amount": 120.50 }
+
+### alice tries to add a line after the invoice. Expect HTTP 409 (lines only while Placed).
+POST {{api}}/orders/{{order}}/lines
+X-User: alice
+Content-Type: application/json
+
+{ "lines": [ { "sku": "C-3", "qty": 1 } ] }
+
+### bob adds a delivery note
+POST {{api}}/orders/{{order}}/delivery-notes
+X-User: bob
+Content-Type: application/json
+
+{ "text": "Leave at the reception" }
+
+### alice ships the order
+POST {{api}}/orders/{{order}}/ship
+X-User: alice
+
+### bob is too late. Expect HTTP 409: nothing reaches the outbox, so the consumer never sees it.
+POST {{api}}/orders/{{order}}/delivery-notes
+X-User: bob
+Content-Type: application/json
+
+{ "text": "Too late" }
+
+### The order, read back through EF Core
+GET {{api}}/orders/{{order}}
+
+### Commits and conflict retries
+GET {{api}}/stats
+
+### What the consumer received, in order, with any violations
+GET {{consumer}}/results
+
+### Reset the consumer between runs
+DELETE {{consumer}}/results

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <RootNamespace>Outbox.Samples.OrderedCosmosEf.Dispatcher</RootNamespace>
+    <AssemblyName>Outbox.Samples.OrderedCosmosEf.Dispatcher</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- No EF here: the dispatcher reads outbox documents through the library's Cosmos store. -->
+    <ProjectReference Include="$(OutboxSrc)\Cosmos\DNV.Outbox.Cosmos.csproj" />
+    <ProjectReference Include="$(OutboxSrc)\Http\DNV.Outbox.Http.csproj" />
+    <ProjectReference Include="$(OutboxSrc)\Hosting\DNV.Outbox.Hosting.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Azure.Cosmos" Version="3.63.2" />
+    <!-- The Worker SDK does not bring Host.CreateApplicationBuilder; keep in step with SolutionPackage/src/Directory.Packages.props. -->
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.12" />
+  </ItemGroup>
+
+</Project>

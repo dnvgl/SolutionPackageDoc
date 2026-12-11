@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- Deliberately no outbox references: the consumer depends on HTTP headers and JSON only. -->
+  <PropertyGroup>
+    <RootNamespace>Outbox.Samples.OrderedCosmosEf.Consumer</RootNamespace>
+    <AssemblyName>Outbox.Samples.OrderedCosmosEf.Consumer</AssemblyName>
+  </PropertyGroup>
+
+</Project>

@@ -25,6 +25,14 @@
     <Project Path="10-ContainerApps-Scaleout/App/App.csproj" />
     <Project Path="10-ContainerApps-Scaleout/Verifier/Verifier.csproj" />
   </Folder>
+  <Folder Name="/11-OrderedDelivery-CosmosEf-Http/">
+    <File Path="11-OrderedDelivery-CosmosEf-Http/README.md" />
+    <File Path="11-OrderedDelivery-CosmosEf-Http/sample.http" />
+    <File Path="11-OrderedDelivery-CosmosEf-Http/verify.ps1" />
+    <Project Path="11-OrderedDelivery-CosmosEf-Http/Consumer/Outbox.Samples.OrderedCosmosEf.Consumer.csproj" />
+    <Project Path="11-OrderedDelivery-CosmosEf-Http/Dispatcher/Outbox.Samples.OrderedCosmosEf.Dispatcher.csproj" />
+    <Project Path="11-OrderedDelivery-CosmosEf-Http/Producer/Outbox.Samples.OrderedCosmosEf.Producer.csproj" />
+  </Folder>
   <Project Path="01-SqlServer-Http/01-SqlServer-Http.csproj" />
   <Project Path="02-EntityFrameworkCore/02-EntityFrameworkCore.csproj" />
   <Project Path="03-MultipleDestinations/03-MultipleDestinations.csproj" />
